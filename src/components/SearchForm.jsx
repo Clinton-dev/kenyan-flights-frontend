@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Search, MapPin, Calendar, Users } from 'lucide-react';
-import { KENYAN_AIRPORTS } from '../data/airports';
+import {KENYAN_AIRPORTS} from "../../data/airports.js";
 
 const SearchForm = ({ onSearch, isLoading }) => {
     const [formData, setFormData] = useState({

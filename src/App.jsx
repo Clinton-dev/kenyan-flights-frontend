@@ -3,8 +3,8 @@ import SearchForm from './components/SearchForm';
 import ResultsList from './components/ResultsList';
 import Loader from './components/Loader';
 import ErrorBanner from './components/ErrorBanner';
-import { searchFlights } from './services/api';
 import { Plane } from 'lucide-react';
+import {searchFlights} from "../services/api.js";
 
 function App() {
     const [flights, setFlights] = useState(null);
