@@ -1,35 +1,66 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { useState } from 'react';
+import SearchForm from './components/SearchForm';
+import ResultsList from './components/ResultsList';
+import Loader from './components/Loader';
+import ErrorBanner from './components/ErrorBanner';
+import { searchFlights } from './services/api';
+import { Plane } from 'lucide-react';
 
 function App() {
-  const [count, setCount] = useState(0)
+    const [flights, setFlights] = useState(null);
+    const [isLoading, setIsLoading] = useState(false);
+    const [error, setError] = useState(null);
 
-  return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+    const handleSearch = async (searchParams) => {
+        setIsLoading(true);
+        setError(null);
+        setFlights(null);
+
+        try {
+            const results = await searchFlights(searchParams);
+            setFlights(results);
+        } catch (err) {
+            setError(err.message || 'Failed to fetch flights. Please try again.');
+            setFlights(null);
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    return (
+        <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+            <div className="container mx-auto px-4 py-8 max-w-6xl">
+                <header className="text-center mb-8">
+                    <div className="flex items-center justify-center mb-4">
+                        <Plane className="w-12 h-12 text-primary-600 mr-3" />
+                        <h1 className="text-4xl font-bold text-gray-800">
+                            Kenya Flight Search
+                        </h1>
+                    </div>
+                    <p className="text-gray-600">
+                        Find the best flights across Kenya with Kenya Airways
+                    </p>
+                </header>
+
+                <SearchForm onSearch={handleSearch} isLoading={isLoading} />
+
+                {error && (
+                    <ErrorBanner
+                        message={error}
+                        onClose={() => setError(null)}
+                    />
+                )}
+
+                {isLoading && <Loader />}
+
+                {!isLoading && flights && <ResultsList flights={flights} />}
+            </div>
+
+            <footer className="text-center py-6 text-gray-600 text-sm">
+                <p>© 2025 Kenya Flight Search | Powered by Duffel API</p>
+            </footer>
+        </div>
+    );
 }
 
-export default App
+export default App;
